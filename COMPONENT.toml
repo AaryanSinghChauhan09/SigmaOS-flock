@@ -1,0 +1,14 @@
+[component]
+name = "SigmaOS-flock"
+version = "0.1.0"
+description = "flock — manage file locks from shell scripts (util-linux port)"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-flock"
+
+[contract]
+provides = ["sigmaos-flock"]
+depends_on = []
+
+[maturity]
+level = "stable"
+tested = true
