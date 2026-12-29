@@ -32,3 +32,8 @@ cargo fmt --check
   (si_code==SI_TIMER=-2); `-w 0` ≡ `-n`.
 - All stdout goes through buffered `stdout_write_bytes` so `/dev/full`
   surfaces `write error` at exit like C stdio.
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-flock-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
+- Also load `.agents/skills/sigmaos-debian-mint-parity/SKILL.md`, `.agents/skills/sigmaos-testing-and-verification/SKILL.md`, and `.agents/skills/sigmaos-docs-wiki-and-security/SKILL.md`.
