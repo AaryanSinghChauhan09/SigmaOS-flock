@@ -80,10 +80,10 @@ Maintainer: SigmaOS Contributors <sigmaos@users.noreply.github.com>
 Section: utils
 Priority: optional
 Depends: libc6
-Description: sigmaos-flock manages file locks from shell scripts: run a command
- under an exclusive or shared lock on a file descriptor, with timeout
- (-w) and close-on-exec controls. Faithful port of util-linux flock(1),
- supporting both flock(2) and fcntl(F_OFD_SETLK) lock backends.
+Description: Manage file locks from shell scripts
+ sigmaos-flock is a faithful port of util-linux flock(1): run a
+ command under an flock(2)/fcntl lock, with timeout, shared,
+ nonblock, and close-on-exec controls.
 EOF
 
 mkdir -p "$OUT"
