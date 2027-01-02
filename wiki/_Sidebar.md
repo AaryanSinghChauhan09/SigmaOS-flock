@@ -1,6 +1,7 @@
 ## SigmaOS-flock
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-flock — Development Plan
 - [flock_Wiki](flock_Wiki.md) — SigmaOS-flock Component Wiki
 
 ## Fleet
