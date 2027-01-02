@@ -1,10 +1,38 @@
 # SigmaOS-flock
 
+flock — manage file locks from shell scripts (util-linux port)
+
+**Status:** stable · GPL-3.0-or-later
+
+## Component Contract
+
+- **Provides:** `sigmaos-flock`
+- **Depends on:** none declared
+
+## Overview
+
 `flock` — manage file locks from shell scripts. Faithful Rust port of
-the util-linux `flock(1)` tool (util-linux 2.41.3 `sys-utils/flock.c`
-plus the `lib/strutils.c`/`lib/timer.c` semantics it depends on),
-verified byte-identical against the system util-linux oracle — stdout,
-stderr, and exit codes.
+the util-linux `flock(1)` tool, verified byte-identical against the
+system util-linux 2.41.3 oracle (stdout, stderr, and exit codes).
+
+## Features
+
+- `flock [options] <file>|<directory> <command> [<argument>...]` —
+  run a command under a lock (fork+exec or `-c` shell string)
+- `flock [options] <file descriptor number>` — lock an existing fd
+- `-s/--shared`, `-x/--exclusive` (plus undocumented `-e` alias),
+  `-u/--unlock`, `-n/--nonblock`, `-w/--timeout <secs>`,
+  `-E/--conflict-exit-code <number>`, `-o/--close`,
+  `-c/--command`, `-F/--no-fork`, `--fcntl` (OFD locks via
+  `fcntl(F_OFD_SETLK)`), `--verbose`
+- `timer_create(CLOCK_MONOTONIC, SIGEV_SIGNAL/SIGALRM)` timeout with
+  repeating interval, EINTR lock-retry loop, NFSv4 EIO/EBADF reopen
+  fallback, `waitpid` status decoding (exit code / signal+128)
+- `strtod`-based `strtotimeval_or_err` with 80-bit long-double range
+  emulation (overflow→EINVAL timer path, subnormal→ERANGE, `-w 0` ≡ `-n`)
+- Permuting-blocked `getopt_long("+sexnoFuw:E:hV?")` replica: `+` stops
+  at first non-option, `?` is a valid option char, unique-prefix long
+  option abbreviation with ambiguity lists, `POSIXLY_CORRECT` support
 
 ## Usage
 
@@ -12,52 +40,15 @@ stderr, and exit codes.
 sigmaos-flock /tmp/lockfile -c 'make all'
 sigmaos-flock -n -E 42 /tmp/lockfile true
 sigmaos-flock -w 10 /tmp/lockfile ./worker
-sigmaos-flock 9                 # lock an already-open fd
 ```
 
-Two forms: `flock [options] <file>|<directory> <command> [args...]`
-(fork+exec or `-c` shell string), and `flock [options] <fd>` to lock an
-existing file descriptor.
+## License
 
-## Options
+GPL-3.0-or-later
 
-| Option | Effect |
-| --- | --- |
-| `-s`, `--shared` | Shared lock |
-| `-x`, `--exclusive` | Exclusive lock (default; `-e` alias) |
-| `-u`, `--unlock` | Drop the lock |
-| `-n`, `--nonblock` | Fail instead of waiting |
-| `-w`, `--timeout <secs>` | Wait up to N seconds (`strtod`-parsed) |
-| `-E`, `--conflict-exit-code <n>` | Exit code on lock conflict |
-| `-o`, `--close` | Close the file before running the command |
-| `-c` | Command string operand (`argv[optind+1]`, run via `sh -c`) |
-| `-F`, `--no-fork` | Exec without forking |
-| `--fcntl` | Use OFD locks via `fcntl(F_OFD_SETLK)` |
-| `--verbose` | Diagnostic output |
-
-## Fidelity notes
-
-- `timer_create(CLOCK_MONOTONIC, SIGEV_SIGNAL/SIGALRM)` timeout with
-  repeating interval and EINTR lock-retry loop.
-- NFSv4 EIO/EBADF reopen fallback; `waitpid` status decoding
-  (exit code / signal+128).
-- `strtod`-based timeout parsing with 80-bit long-double range
-  emulation: overflow → EINVAL timer path, subnormal → ERANGE,
-  `-w 0` ≡ `-n`.
-- Permuting-blocked `getopt_long("+sexnoFuw:E:hV?")`: `+` stops at the
-  first non-option, `?` is a valid option char, unique-prefix long-option
-  abbreviation with ambiguity lists, `POSIXLY_CORRECT` support.
-
-## Verification
-
-- 320 CLI + 45 edge + 15 timeout-boundary + ~20 contention/dev-full/argv0
-  cases — all byte-identical (stdout, stderr, rc, signal), including
-  real lock conflicts against the C oracle.
-- `cargo test`: 6 integration tests green; clippy `-D warnings` and
-  `cargo fmt --check` clean.
-
-## Links
+## See Also
 
 - [Repository](https://github.com/AaryanSinghChauhan09/SigmaOS-flock)
-- [Component registry page](https://github.com/AaryanSinghChauhan09/SigmaOS/wiki/Component-SigmaOS-flock)
-- License: GPL-3.0-or-later
+- [README](../README.md) · [AGENTS](../AGENTS.md) · [COMPONENT.toml](../COMPONENT.toml)
+- [SigmaOS Fleet Registry](https://github.com/AaryanSinghChauhan09/SigmaOS)
+- [SigmaOS Documentation](https://github.com/AaryanSinghChauhan09/SigmaOS/wiki)
